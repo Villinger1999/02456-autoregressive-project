@@ -4,6 +4,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
+import pandas as pd
 
 from protgen.data import FAMILIES, IGNORE_INDEX, ProteinDataset, special_tokens, total_tokens
 from protgen.models.RNN_v import ProteinRNN
@@ -129,11 +130,12 @@ if __name__ == "__main__":
 
     head = train_head(rnn_model, train_loader, val_loader, device)
     torch.save(head.state_dict(), WEIGHTS / "family_head.pt")
+    n_sequences = 256
 
     target = FAMILIES.index("HPr")
     print(f"\nguided generation towards {FAMILIES[target]}")
     for lam in (0.0, 0.5, 1.0, 2.0, 5.0):
-        seqs = [generate(rnn_model, head, target, lam=lam, device=device) for _ in range(20)]
+        seqs = [generate(rnn_model, head, target, lam=lam, device=device) for _ in range(n_sequences)]
         hits, lengths = 0, []
         for s in seqs:
             lengths.append(len(s))
@@ -145,3 +147,11 @@ if __name__ == "__main__":
                 hits += 1
         print(f"lambda {lam:4.1f}  target-family rate {hits / len(seqs):.2f}  "
               f"mean length {sum(lengths) / len(lengths):5.1f}  example {val_ds.decode(seqs[0])[:60]}")
+    
+    df = pd.DataFrame({"id": [f"sample_{i}" for i in range(n_sequences)],"sequence": seqs})
+    
+    save_dir = ROOT / "results/sequences"
+    save_dir.mkdir(parents=True, exist_ok=True)
+    
+    df.to_csv(save_dir / f"cg_generated.csv", index=False)
+    

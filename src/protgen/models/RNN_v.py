@@ -6,7 +6,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
-from protgen.data import ProteinDataset, special_tokens
+from protgen.data import ProteinDataset, special_tokens, total_tokens
 
 class ProteinRNN(nn.Module):
     def __init__(self, vocab_size = 23, embed_dim = 32, hidden_dim=128, layers = 1):
