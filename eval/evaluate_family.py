@@ -90,9 +90,11 @@ for model in ["cg", "cfg"]:
 
     summary = pd.DataFrame(results)
     summary.to_csv(save_dir / "family_summary.csv",index=False)
-    
+
 
 lambdas = ["0.0", "0.5", "1.0", "2.0", "5.0"]
+
+plt.figure(figsize=(7, 4))
 
 for model in ["cg", "cfg"]:
 
@@ -119,20 +121,16 @@ for model in ["cg", "cfg"]:
 
         print(f"{model}, lambda={lam}: {rate:.2f}%")
 
-    plt.figure(figsize=(7, 4))
+    plt.plot(lambdas, membership_rates, marker="o", label=model.upper())
 
-    plt.plot(lambdas, membership_rates, marker="o")
+plt.xlabel("Guidance strength")
+plt.ylabel("Predicted HPr membership (%)")
+plt.title("Membership - CG vs. CFG")
+plt.xticks(lambdas)
+plt.ylim(0, 100)
+plt.grid(alpha=0.2)
+plt.tight_layout()
 
-    plt.xlabel(r"Guidance strength lambda")
-    plt.ylabel("Predicted HPr membership (%)")
-    plt.title(model.upper())
-    plt.xticks(lambdas)
-    plt.ylim(0, 100)
-    plt.grid(alpha=0.2)
-    plt.tight_layout()
+plt.savefig(ROOT / "results/figures/membership.png")
 
-    plt.savefig(
-        ROOT / f"results/eval/{model}_membership.png"
-    )
-
-    plt.close()
+plt.close()
