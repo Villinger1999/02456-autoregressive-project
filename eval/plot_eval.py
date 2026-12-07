@@ -1,7 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 
-df = pd.read_csv("results/eval/mlp/eval.csv")
+df = pd.read_csv("results/eval/rnn/eval.csv")
 
 plt.figure(figsize=(7, 4))
 plt.scatter(df["length"], df["mean_plddt"], alpha=0.6)
@@ -14,5 +14,5 @@ plt.xlabel("Sequence length")
 plt.ylabel("Mean pLDDT")
 plt.ylim(0, 100)
 plt.tight_layout()
-plt.savefig("results/figures/mlp_length_plddt.png")
+plt.savefig("results/figures/rnn_length_plddt.png")
 plt.show()
